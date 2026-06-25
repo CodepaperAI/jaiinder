@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Editorial / Architectural design tokens
+   Cool off-white base, navy-charcoal text, drawn from the SmartAura
+   logo: deep navy + blue primary, bright cyan secondary. Colors are
+   space-separated RGB channels so Tailwind's `<alpha-value>` syntax
+   works (e.g. text-ink/70).
+   ============================================================ */
+@layer base {
+  :root {
+    --bone: 244 247 249; /* #F4F7F9 cool page background */
+    --greige: 234 239 243; /* #EAEFF3 alternating surface */
+    --ink: 15 27 41; /* #0F1B29 deep navy-charcoal (from logo navy) */
+    --muted: 87 99 111; /* #57636F cool slate muted text */
+    --hairline: 219 227 233; /* #DBE3E9 borders / rules */
+    --accent: 20 95 134; /* #145F86 logo deep blue (links/UI, AA on bone) */
+    --accent-ink: 16 54 96; /* #103660 logo navy for text on bone (AAA) */
+    --brass: 43 159 201; /* #2B9FC9 bright cyan secondary accent */
+  }
+
+  * {
+    @apply border-hairline;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Lenis controls scroll; avoid native smooth-scroll conflicts */
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    @apply bg-bone text-ink antialiased;
+    font-feature-settings: 'ss01';
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.16);
+    color: rgb(var(--ink));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--bone));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--hairline));
+    border: 3px solid rgb(var(--bone));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--muted) / 0.5);
+  }
+}
+
+@layer components {
+  /* Page gutters + max width on a 12-col mental model */
+  .container-px {
+    @apply mx-auto w-full max-w-[78rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Editorial kicker / eyebrow label */
+  .kicker {
+    @apply inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.2em] text-accent;
+  }
+
+  /* Hairline rule */
+  .rule {
+    @apply h-px w-full bg-hairline;
+  }
+
+  /* Consistent, subtle photographic treatment: gently warm + crisp.
+     Applied to a wrapper around next/image so all photos read as one brand. */
+  .photo {
+    @apply relative overflow-hidden bg-greige;
+  }
+  .photo > img {
+    filter: saturate(1.03) contrast(1.02) brightness(1.005);
+  }
+  /* Faint cool wash to unify color temperature (very low opacity) */
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(20 95 134 / 0.05);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  /* Animated text-link with arrow / underline grow */
+  .link-underline {
+    @apply relative inline-flex w-fit items-center gap-1.5 text-accent;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 0;
+    background: currentColor;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline:hover::after {
+    width: 100%;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Big editorial section index numeral */
+  .section-index {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Respect reduced motion: collapse non-essential motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
